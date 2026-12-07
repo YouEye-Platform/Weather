@@ -26,7 +26,7 @@ function sourceFiles(dir) {
   return out;
 }
 
-test("Weather declares the Wave 3A surface contract", () => {
+test("Weather declares its surface contract", () => {
   const route = read("src/app/api/manifest/route.ts");
   const yaml = read("youeye-app.yaml");
   const types = read("src/lib/types/index.ts");

@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getOAuthConfig, exchangeCodeForToken, fetchUserInfo } from "@/lib/auth/identity";
 import { createSession } from "@/lib/auth";
 import { isYouEyeAdmin } from "@/lib/auth/admin";
+import { ID_TOKEN_COOKIE_MAX_VALUE, SESSION_MAX_AGE, idTokenCookie } from "@/lib/auth/sign-out";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -47,9 +48,15 @@ export async function GET(request: NextRequest) {
     httpOnly: true,
     secure: process.env.SECURE_COOKIES !== "false",
     sameSite: "lax",
-    maxAge: 60 * 60 * 24 * 30,
+    maxAge: SESSION_MAX_AGE,
     path: "/",
   });
+  // The ID token, for the logout route only: it lets YouEye ID sign out without asking.
+  if (tokenData.id_token && tokenData.id_token.length <= ID_TOKEN_COOKIE_MAX_VALUE) {
+    response.cookies.set({ ...idTokenCookie(), value: tokenData.id_token, maxAge: SESSION_MAX_AGE });
+  } else {
+    response.cookies.delete(idTokenCookie());
+  }
   response.cookies.delete("weather-oauth-state");
   response.cookies.delete("weather-oauth-redirect");
   return response;

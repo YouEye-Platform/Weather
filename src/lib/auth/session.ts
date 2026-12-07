@@ -93,15 +93,26 @@ export async function getSession(appId?: string): Promise<SessionPayload | null>
   if (!sessionCookie?.value) return null;
   const session = await verifySession(sessionCookie.value);
   if (!session?.identitySessionId || !session.userId || !Number.isSafeInteger(session.iat) || Number(session.iat) <= 0) return null;
+  return (await checkIdentitySession(session)) === "live" ? session : null;
+}
+
+/**
+ * Whether the YouEye ID session behind an app session is still live: "live"
+ * (YouEye ID answers 204), "ended" (401: signed out, expired or revoked), or
+ * "unknown" (malformed session, no client configuration, or no answer).
+ */
+export async function checkIdentitySession(session: SessionPayload): Promise<"live" | "ended" | "unknown"> {
+  if (!session.identitySessionId || !session.userId || !Number.isSafeInteger(session.iat) || Number(session.iat) <= 0) return "unknown";
   const identityBase = process.env.IDENTITY_INTERNAL_URL || process.env.IDENTITY_URL;
   const clientId = process.env.IDENTITY_CLIENT_ID;
   const clientSecret = process.env.IDENTITY_CLIENT_SECRET;
-  if (!identityBase || !clientId || !clientSecret) return null;
+  if (!identityBase || !clientId || !clientSecret) return "unknown";
   try {
     const check = await fetch(`${identityBase}/identity/session/check`, {
       headers: { 'x-youeye-expected-sub': session.userId, 'x-youeye-expected-sid': session.identitySessionId, 'x-youeye-session-issued-at': String(session.iat), 'x-youeye-client-id': clientId, 'x-youeye-client-secret': clientSecret },
       cache: 'no-store', signal: AbortSignal.timeout(5000),
     });
-    return check.status === 204 ? session : null;
-  } catch { return null; }
+    if (check.status === 204) return "live";
+    return check.status === 401 ? "ended" : "unknown";
+  } catch { return "unknown"; }
 }

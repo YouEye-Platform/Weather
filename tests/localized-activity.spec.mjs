@@ -4,8 +4,7 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import ts from 'typescript';
 import {createTranslator} from 'next-intl';
-const translateApp = process.cwd().endsWith('YE-App-Translate');
-const messages = locale => JSON.parse(readFileSync(new URL(`../${translateApp ? 'src/' : ''}messages/${locale}.json`, import.meta.url)));
+const messages = locale => JSON.parse(readFileSync(new URL(`../messages/${locale}.json`, import.meta.url)));
 const code = ts.transpileModule(readFileSync(new URL('../src/i18n/activity.ts', import.meta.url),'utf8'), {
   compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true}
 }).outputText;

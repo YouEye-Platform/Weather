@@ -45,8 +45,7 @@ for (const path of privateRoutes) {
       '@/lib/auth': { getSession: async () => session },
       '@/lib/db/client': db,
       '@/lib/db/migrate': { runMigrations: async () => {}, ensureSchema: async () => {} },
-      '@/lib/tmdb/client': {}, '@/lib/weather/client': {}, '@/lib/weather/units': {},
-      '@/lib/weather/codes': {}, '@/lib/translate/languages': { getLanguageName: x => x },
+      '@/lib/weather/client': {}, '@/lib/weather/units': {}, '@/lib/weather/codes': {},
     }, { process: { env: {} } });
     const request = new Request('https://app.example/api?query=needle', { headers: { 'X-YouEye-User': 'victim' } });
     assert.equal((await GET(request)).status, 401);
@@ -61,7 +60,6 @@ for (const path of privateRoutes) {
 
 test('inter-app provider refuses caller-selected identity in either JSON spelling or header', async () => {
   const path = 'src/app/api/inter-app/provide/route.ts';
-  const source = readFileSync(join(root, path), 'utf8');
   let session = null;
   const calls = [];
   const getSession = async () => session;
@@ -70,15 +68,8 @@ test('inter-app provider refuses caller-selected identity in either JSON spellin
     '@/lib/auth': { getSession },
     '@/lib/db/client': { query, getMany: async (sql, params) => { calls.push(params); return []; } },
     '@/lib/db/migrate': { runMigrations: async () => {} },
-    '@/lib/translate/mymemory': {}, '@/lib/weather/client': {}, '@/lib/weather/codes': {}, '@/lib/weather/units': {},
-    '@/lib/wikipedia/client': {
-      searchWikipedia: async (q, count, lang, userId) => { calls.push([userId]); return { results: [] }; },
-    },
-    '@/lib/app-config': { APP_ID: 'ye-example' },
+    '@/lib/weather/client': {}, '@/lib/weather/codes': {}, '@/lib/weather/units': {},
   };
-  if (source.includes('createInterAppHandler')) {
-    mocks['@/lib/routes/inter-app'] = load('src/lib/routes/inter-app/index.ts', mocks);
-  }
   const { POST } = load(path, mocks, {
     process: { env: {} }, fetch: async () => Response.json({ results: [] }),
   });
@@ -91,37 +82,15 @@ test('inter-app provider refuses caller-selected identity in either JSON spellin
   session = { userId: 'authenticated-user' };
   assert.equal((await POST(request())).status, 200);
   assert.ok(calls.every(params => params[0] === 'authenticated-user'));
-  if (!source.includes('createInterAppHandler') || source.includes('searchWikipedia')) assert.ok(calls.length > 0);
+  assert.ok(calls.length > 0);
 });
-
-if (existsSync(join(root, 'src/lib/routes/inter-app/index.ts'))) {
-  test('inter-app factory separates authenticated context from untrusted data', async () => {
-    let contextSeen;
-    let dataSeen;
-    const { createInterAppHandler } = load('src/lib/routes/inter-app/index.ts', {
-      '@/lib/auth': { getSession: async appId => { assert.equal(appId, 'ye-example'); return { userId: 'actor' }; } },
-    });
-    const POST = createInterAppHandler('ye-example', { search: async (data, context) => {
-      dataSeen = data; contextSeen = context; return {};
-    } });
-    const request = type => new Request('https://app.example/api', { method: 'POST', body: JSON.stringify({
-      request_type: type, data: { query: 'ok', userId: 'victim', user_id: 'victim' },
-    }) });
-    assert.equal((await POST(request('search'))).status, 200);
-    assert.equal(contextSeen.userId, 'actor');
-    assert.equal(dataSeen.query, 'ok');
-    assert.equal(dataSeen.userId, undefined);
-    assert.equal(dataSeen.user_id, undefined);
-    assert.equal((await POST(request('toString'))).status, 400);
-    assert.equal((await POST(new Request('https://app.example/api', { method: 'POST', body: 'null' }))).status, 400);
-  });
-}
 
 test('middleware protects private surfaces, exact public boundaries and missing-secret state', async () => {
   const env = { JWT_SECRET: 'x'.repeat(32), IDENTITY_URL: 'https://id.example', IDENTITY_CLIENT_ID: 'client', IDENTITY_CLIENT_SECRET: 'fixture' };
   let checked = 0;
   const { createCanvasMiddleware } = load('src/lib/middleware/index.ts', {
     jose: { jwtVerify: async () => ({ payload: { userId: 'actor', identitySessionId: 'sid', iat: 100 } }) },
+    '../security/same-origin': load('src/lib/security/same-origin.ts'),
   }, { process: { env }, fetch: async () => { checked++; return new Response(null, { status: 204 }); } });
   const middleware = createCanvasMiddleware({ appId: 'ye-example', publicRoutes: ['/shared/'] });
   let cookie;
