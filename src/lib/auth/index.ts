@@ -1,2 +1,2 @@
 export { getOAuthConfig, buildAuthorizeUrl, exchangeCodeForToken, fetchUserInfo, generateOAuthState, isSSOConfigured } from "./identity";
-export { createSession, verifySession, getSession, getJWTSecretKey, getSessionCookieName, initSession } from "./session";
+export { createSession, verifySession, getSession, checkIdentitySession, getJWTSecretKey, getSessionCookieName, initSession } from "./session";
