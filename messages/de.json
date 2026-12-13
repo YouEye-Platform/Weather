@@ -134,7 +134,6 @@
     "me213c161d5ce": "Erlauben",
     "m89dd748442c1": "Apps",
     "m3a78695388b3": "Startseite",
-    "m7fb5995bca43": "Kontomenü",
     "m3313b27c5473": "Kontobereich schließen",
     "m7e1b0d5641f2": "Konto",
     "m7d9eb7acb13e": "Schließen",
@@ -144,8 +143,6 @@
     "m2d8e7167eaf1": "YouEye-App-Übersicht",
     "m22614ace1aef": "Schnellstart",
     "m0525f011a69f": "YouEye-Schnellstart",
-    "mefb52e7172b7": "Thema",
-    "m48f0d3d397d4": "Abmelden",
     "m569ca49f4aaf": "Installieren",
     "m1eba1ff7d374": "Für schnellen Zugriff zum Startbildschirm hinzufügen",
     "m48845bff334a": "Verwerfen",
@@ -178,7 +175,6 @@
     "humidityHumid": "Feucht",
     "humidityVeryHumid": "Sehr feucht",
     "fiveDayLocation": "{location} – 5-Tage-Vorhersage",
-    "greeting": "Hallo, {name}!",
     "mfaec81541a46": "Wetterabfrage",
     "m9baf3a40312f": "max.",
     "m027fcbbc3e6f": "UV",
@@ -195,7 +191,6 @@
     "mdbcd5e7bb7a0": "Hell",
     "m60acc53f13a5": "Dunkel",
     "m0286249762f7": "Automatisch",
-    "mda645334193e": "App-Einstellungen",
     "mfe18013d93d2": "Jetzt",
     "m61386bb40ec5": "{chance}% Niederschlagswahrscheinlichkeit",
     "m37feb615d99f": "Wettervorhersagen und aktuelle Bedingungen",
@@ -259,7 +254,10 @@
     "addFirstLocation": "Füge deinen ersten Ort hinzu, um das Wetter anzuzeigen.",
     "forecastUnavailable": "Das aktuelle Wetter wurde geladen, aber die Vorhersage ist nicht verfügbar.",
     "retryForecast": "Vorhersage erneut laden",
-    "currentLoadError": "Das aktuelle Wetter konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
+    "currentLoadError": "Das aktuelle Wetter konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+    "mc9d2cec04a15": "Weather kann dich nicht anmelden",
+    "m72780382cb76": "Dein Konto hat keinen Zugriff auf Weather, oder du hast Weather die Anmeldung nicht erlaubt. Bitte die Person, die dieses Gerät verwaltet, um Zugriff, oder versuche es erneut.",
+    "m7a9470bc1c1b": "Zum Dashboard"
   },
   "weatherCard": {
     "name": "Wetter",
@@ -269,22 +267,14 @@
   },
   "shell": {
     "navLabel": "Hauptnavigation",
-    "home": "Start",
     "apps": "Apps",
-    "timeline": "Zeitleiste",
     "you": "Du",
     "youWithUnread": "Du, {count, plural, one {# ungelesene Benachrichtigung} other {# ungelesene Benachrichtigungen}}",
     "close": "Schließen",
-    "admin": "Administrator",
-    "notifications": "Benachrichtigungen",
-    "settings": "Einstellungen",
-    "appSettings": "App-Einstellungen",
-    "theme": "Thema",
-    "themeLight": "Hell",
-    "themeDark": "Dunkel",
-    "themeSystem": "System",
-    "signOut": "Abmelden",
     "appList": "App-Liste",
-    "appListUnavailable": "Die App-Liste ist gerade nicht erreichbar."
+    "appListUnavailable": "Die App-Liste ist gerade nicht erreichbar.",
+    "accountUnavailable": "Dein Kontomenü ist gerade nicht erreichbar.",
+    "home": "Start",
+    "signOut": "Abmelden"
   }
 }

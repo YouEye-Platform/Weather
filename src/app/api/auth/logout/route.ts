@@ -13,12 +13,12 @@ const APP_COOKIE = "ye-weather-session";
  * every request. When the YouEye ID session has already ended (a sign-out
  * elsewhere, or expiry) nothing is left to end and the page goes straight to
  * the dashboard: an older YouEye ID refuses a hint for a session it no longer
- * has. The middleware only lets same-origin posts reach this route.
+ * has. The proxy only lets same-origin posts reach this route.
  */
 export async function POST(request: NextRequest) {
   const token = request.cookies.get(APP_COOKIE)?.value;
   const session = token ? await verifySession(token) : null;
-  // This route is public: the middleware has not checked the identity session.
+  // This route is public: the proxy has not checked the identity session.
   const identity = session ? await checkIdentitySession(session) : "unknown";
   const hint = session && identity === "live"
     ? hintFor(request.cookies.get(ID_TOKEN_COOKIE)?.value, session.identitySessionId)

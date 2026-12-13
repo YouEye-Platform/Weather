@@ -42,10 +42,11 @@ export async function fetchWeather(
   windSpeedUnit: "kmh" | "mph" | "ms" | "knots" = "kmh",
   precipitationUnit: "mm" | "inch" = "mm",
   userId?: string,
+  maxAgeMs = CACHE_TTL_MS,
 ): Promise<WeatherData | null> {
   const key = JSON.stringify([lat, lon, timezone, temperatureUnit, windSpeedUnit, precipitationUnit, userId ?? null]);
   const cached = weatherCache.get(key);
-  if (cached && Date.now() - cached.fetchedAt < CACHE_TTL_MS) {
+  if (cached && Date.now() - cached.fetchedAt < Math.min(maxAgeMs, CACHE_TTL_MS)) {
     return cached.data;
   }
 

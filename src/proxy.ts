@@ -1,11 +1,13 @@
-import { createCanvasMiddleware } from "@/lib/middleware";
+import { createCanvasProxy } from "@/lib/proxy";
 import { initSession } from "@/lib/auth";
 
 initSession("ye-weather");
 
-export const middleware = createCanvasMiddleware({
+export const proxy = createCanvasProxy({
   appId: "ye-weather",
   publicRoutes: ["/embed/timeline/", "/embed/widget/"],
+  // The home's Weather wallpaper asks for current-conditions with a ticket the route redeems with YouEye.
+  ticketRoutes: ["/api/inter-app/provide"],
 });
 
 export const config = {

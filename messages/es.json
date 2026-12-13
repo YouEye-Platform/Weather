@@ -134,7 +134,6 @@
     "me213c161d5ce": "Permitir",
     "m89dd748442c1": "Aplicaciones",
     "m3a78695388b3": "Inicio",
-    "m7fb5995bca43": "Menú de la cuenta",
     "m3313b27c5473": "Cerrar el panel de la cuenta",
     "m7e1b0d5641f2": "Cuenta",
     "m7d9eb7acb13e": "Cerrar",
@@ -144,8 +143,6 @@
     "m2d8e7167eaf1": "Panel de aplicaciones de YouEye",
     "m22614ace1aef": "Accesos rápidos",
     "m0525f011a69f": "Accesos rápidos de YouEye",
-    "mefb52e7172b7": "Tema",
-    "m48f0d3d397d4": "Cerrar sesión",
     "m569ca49f4aaf": "Instalar",
     "m1eba1ff7d374": "Añade a la pantalla de inicio para acceder rápidamente",
     "m48845bff334a": "Descartar",
@@ -178,7 +175,6 @@
     "humidityHumid": "Húmedo",
     "humidityVeryHumid": "Muy húmedo",
     "fiveDayLocation": "{location}: previsión de 5 días",
-    "greeting": "¡Hola, {name}!",
     "mfaec81541a46": "Consulta del tiempo",
     "m9baf3a40312f": "máx.",
     "m027fcbbc3e6f": "UV",
@@ -195,7 +191,6 @@
     "mdbcd5e7bb7a0": "Claro",
     "m60acc53f13a5": "Oscuro",
     "m0286249762f7": "Automático",
-    "mda645334193e": "Ajustes de la aplicación",
     "mfe18013d93d2": "Ahora",
     "m61386bb40ec5": "{chance}% de precipitación",
     "m37feb615d99f": "Pronósticos y condiciones actuales del tiempo",
@@ -259,7 +254,10 @@
     "addFirstLocation": "Añade tu primera ubicación para consultar el tiempo.",
     "forecastUnavailable": "Se ha cargado el tiempo actual, pero el pronóstico no está disponible.",
     "retryForecast": "Reintentar el pronóstico",
-    "currentLoadError": "No se ha podido cargar el tiempo actual. Comprueba tu conexión y vuelve a intentarlo."
+    "currentLoadError": "No se ha podido cargar el tiempo actual. Comprueba tu conexión y vuelve a intentarlo.",
+    "mc9d2cec04a15": "Weather no puede iniciar tu sesión",
+    "m72780382cb76": "Tu cuenta no tiene acceso a Weather, o no permitiste que Weather inicie tu sesión. Pide acceso a quien administra este equipo, o inténtalo de nuevo.",
+    "m7a9470bc1c1b": "Ir al panel"
   },
   "weatherCard": {
     "name": "Tiempo",
@@ -269,22 +267,14 @@
   },
   "shell": {
     "navLabel": "Principal",
-    "home": "Inicio",
     "apps": "Apps",
-    "timeline": "Cronología",
     "you": "Tú",
     "youWithUnread": "Tú, {count, plural, one {# notificación sin leer} other {# notificaciones sin leer}}",
     "close": "Cerrar",
-    "admin": "Administrador",
-    "notifications": "Notificaciones",
-    "settings": "Ajustes",
-    "appSettings": "Ajustes de la app",
-    "theme": "Tema",
-    "themeLight": "Claro",
-    "themeDark": "Oscuro",
-    "themeSystem": "Sistema",
-    "signOut": "Cerrar sesión",
     "appList": "Lista de apps",
-    "appListUnavailable": "La lista de apps no está disponible ahora."
+    "appListUnavailable": "La lista de apps no está disponible ahora.",
+    "accountUnavailable": "El menú de tu cuenta no está disponible ahora.",
+    "home": "Inicio",
+    "signOut": "Cerrar sesión"
   }
 }

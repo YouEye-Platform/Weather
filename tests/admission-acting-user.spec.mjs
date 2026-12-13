@@ -69,6 +69,12 @@ test('inter-app provider refuses caller-selected identity in either JSON spellin
     '@/lib/db/client': { query, getMany: async (sql, params) => { calls.push(params); return []; } },
     '@/lib/db/migrate': { runMigrations: async () => {} },
     '@/lib/weather/client': {}, '@/lib/weather/codes': {}, '@/lib/weather/units': {},
+    '@/lib/api/service-headers': { appServiceHeaders: () => new Headers() },
+    '@/lib/weather/user-id': { resolveWeatherDataUserId: async (id) => id },
+    '@/lib/weather/current-conditions': {
+      CURRENT_CONDITIONS_TTL_MS: 1, currentConditionsFor: async () => null,
+      ticketRedeemUrl: () => null, redeemTicket: async () => { throw new Error('no redeem without a gateway'); },
+    },
   };
   const { POST } = load(path, mocks, {
     process: { env: {} }, fetch: async () => Response.json({ results: [] }),
@@ -79,33 +85,41 @@ test('inter-app provider refuses caller-selected identity in either JSON spellin
   });
   assert.equal((await POST(request())).status, 401);
   assert.deepEqual(calls, []);
+  // A ticket nobody can redeem names nobody, and is never a way into other request types.
+  const ticketed = (type) => new Request('https://app.example/api/inter-app/provide', {
+    method: 'POST', headers: { 'content-type': 'application/json', 'X-YouEye-User': 'victim', 'X-YouEye-Inter-App-Ticket': 'a'.repeat(43) },
+    body: JSON.stringify({ request_type: type, data: { query: 'needle', user_id: 'victim' } }),
+  });
+  assert.equal((await POST(ticketed('current-conditions'))).status, 403);
+  assert.equal((await POST(ticketed('search'))).status, 400);
+  assert.deepEqual(calls, []);
   session = { userId: 'authenticated-user' };
   assert.equal((await POST(request())).status, 200);
   assert.ok(calls.every(params => params[0] === 'authenticated-user'));
   assert.ok(calls.length > 0);
 });
 
-test('middleware protects private surfaces, exact public boundaries and missing-secret state', async () => {
+test('proxy protects private surfaces, exact public boundaries and missing-secret state', async () => {
   const env = { JWT_SECRET: 'x'.repeat(32), IDENTITY_URL: 'https://id.example', IDENTITY_CLIENT_ID: 'client', IDENTITY_CLIENT_SECRET: 'fixture' };
   let checked = 0;
-  const { createCanvasMiddleware } = load('src/lib/middleware/index.ts', {
+  const { createCanvasProxy } = load('src/lib/proxy/index.ts', {
     jose: { jwtVerify: async () => ({ payload: { userId: 'actor', identitySessionId: 'sid', iat: 100 } }) },
     '../security/same-origin': load('src/lib/security/same-origin.ts'),
   }, { process: { env }, fetch: async () => { checked++; return new Response(null, { status: 204 }); } });
-  const middleware = createCanvasMiddleware({ appId: 'ye-example', publicRoutes: ['/shared/'] });
+  const proxy = createCanvasProxy({ appId: 'ye-example', publicRoutes: ['/shared/'] });
   let cookie;
   const request = path => ({ nextUrl: new URL(`https://app.example${path}`), url: `https://app.example${path}`,
     headers: new Headers({ 'X-YouEye-User': 'victim' }), cookies: { get: name => name === 'ye-example-session' ? cookie : undefined } });
   for (const path of ['/api/widgets/private/data', '/api/cards/private', '/api/inter-app/provide', '/api/health-forged', '/api/auth/sso-forged']) {
-    assert.equal((await middleware(request(path))).status, 401, path);
+    assert.equal((await proxy(request(path))).status, 401, path);
   }
-  assert.equal((await middleware(request('/api/health'))).next, true);
-  assert.equal((await middleware(request('/shared/token'))).next, true);
+  assert.equal((await proxy(request('/api/health'))).next, true);
+  assert.equal((await proxy(request('/shared/token'))).next, true);
   cookie = { value: 'fixture-cookie' };
   env.JWT_SECRET = '';
-  assert.equal((await middleware(request('/api/private'))).status, 503);
+  assert.equal((await proxy(request('/api/private'))).status, 503);
   env.JWT_SECRET = 'x'.repeat(32);
-  assert.equal((await middleware(request('/api/private'))).next, true);
+  assert.equal((await proxy(request('/api/private'))).next, true);
   assert.equal(checked, 1);
 });
 
