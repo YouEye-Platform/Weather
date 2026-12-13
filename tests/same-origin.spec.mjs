@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import ts from 'typescript';
 
 // Same-origin writes: every app on a box is same-site with every other, so the
-// middleware refuses a POST, PUT, PATCH or DELETE whose Origin is not the app's own,
+// proxy refuses a POST, PUT, PATCH or DELETE whose Origin is not the app's own,
 // before anything else (public routes such as /api/auth/logout included).
 const root = join(import.meta.dirname, '..');
 const require = createRequire(join(root, 'package.json'));
@@ -22,8 +22,8 @@ function load(path, mocks = {}) {
 }
 
 const sameOrigin = load('src/lib/security/same-origin.ts');
-const { createCanvasMiddleware } = load('src/lib/middleware/index.ts', { '../security/same-origin': sameOrigin });
-const middleware = createCanvasMiddleware({ appId: 'ye-weather', publicRoutes: ['/embed/timeline/', '/embed/widget/'] });
+const { createCanvasProxy } = load('src/lib/proxy/index.ts', { '../security/same-origin': sameOrigin });
+const proxy = createCanvasProxy({ appId: 'ye-weather', publicRoutes: ['/embed/timeline/', '/embed/widget/'] });
 
 // Behind the box's reverse proxy the app sees http and the proxy's X-Forwarded-Proto.
 function request(path, { method = 'POST', headers = {} } = {}) {
@@ -50,10 +50,10 @@ test('without Origin, Sec-Fetch-Site decides; a server call carries neither', ()
   assert.equal(check({}), true);
 });
 
-test('the middleware refuses a cross-site write first, public routes included', async () => {
+test('the proxy refuses a cross-site write first, public routes included', async () => {
   for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
     for (const path of ['/api/auth/logout', '/api/locations', '/embed/widget/x', '/_next/data']) {
-      const res = await middleware(request(path, { method, headers: { origin: 'https://evil.example' } }));
+      const res = await proxy(request(path, { method, headers: { origin: 'https://evil.example' } }));
       assert.equal(res.status, 403, `${method} ${path}`);
       assert.deepEqual(await res.json(), { error: 'Cross-site request refused' });
     }
@@ -61,12 +61,12 @@ test('the middleware refuses a cross-site write first, public routes included', 
 });
 
 test('same-origin writes and every GET go on as before', async () => {
-  let res = await middleware(request('/api/auth/logout', { headers: { origin: 'https://weather.example.test' } }));
+  let res = await proxy(request('/api/auth/logout', { headers: { origin: 'https://weather.example.test' } }));
   assert.equal(res.headers.get('x-middleware-next'), '1', 'public route passes');
-  res = await middleware(request('/api/locations', { headers: { origin: 'https://weather.example.test' } }));
+  res = await proxy(request('/api/locations', { headers: { origin: 'https://weather.example.test' } }));
   assert.equal(res.status, 401, 'no session: the auth check answers, not the guard');
-  res = await middleware(request('/api/inter-app/provide'));
+  res = await proxy(request('/api/inter-app/provide'));
   assert.notEqual(res.status, 403, 'a server call without Origin is not refused by the guard');
-  res = await middleware(request('/embed/widget/x', { method: 'GET', headers: { origin: 'https://evil.example', 'sec-fetch-site': 'cross-site' } }));
+  res = await proxy(request('/embed/widget/x', { method: 'GET', headers: { origin: 'https://evil.example', 'sec-fetch-site': 'cross-site' } }));
   assert.equal(res.headers.get('x-middleware-next'), '1', 'GET is never refused');
 });

@@ -134,7 +134,6 @@
     "me213c161d5ce": "Autoriser",
     "m89dd748442c1": "Applications",
     "m3a78695388b3": "Accueil",
-    "m7fb5995bca43": "Menu du compte",
     "m3313b27c5473": "Fermer le panneau du compte",
     "m7e1b0d5641f2": "Compte",
     "m7d9eb7acb13e": "Fermer",
@@ -144,8 +143,6 @@
     "m2d8e7167eaf1": "Liste des applications YouEye",
     "m22614ace1aef": "Lanceur",
     "m0525f011a69f": "Lanceur YouEye",
-    "mefb52e7172b7": "Thème",
-    "m48f0d3d397d4": "Déconnexion",
     "m569ca49f4aaf": "Installer",
     "m1eba1ff7d374": "Ajoutez à l’écran d’accueil pour un accès rapide",
     "m48845bff334a": "Ignorer",
@@ -178,7 +175,6 @@
     "humidityHumid": "Humide",
     "humidityVeryHumid": "Très humide",
     "fiveDayLocation": "{location} — prévisions sur 5 jours",
-    "greeting": "Bonjour, {name} !",
     "mfaec81541a46": "Consultation météo",
     "m9baf3a40312f": "max.",
     "m027fcbbc3e6f": "UV",
@@ -195,7 +191,6 @@
     "mdbcd5e7bb7a0": "Clair",
     "m60acc53f13a5": "Sombre",
     "m0286249762f7": "Automatique",
-    "mda645334193e": "Paramètres de l’application",
     "mfe18013d93d2": "Maintenant",
     "m61386bb40ec5": "{chance} % de précipitations",
     "m37feb615d99f": "Prévisions météo et conditions actuelles",
@@ -259,7 +254,10 @@
     "addFirstLocation": "Ajoutez votre premier lieu pour consulter la météo.",
     "forecastUnavailable": "La météo actuelle a été chargée, mais les prévisions sont indisponibles.",
     "retryForecast": "Réessayer les prévisions",
-    "currentLoadError": "Impossible de charger la météo actuelle. Vérifiez votre connexion et réessayez."
+    "currentLoadError": "Impossible de charger la météo actuelle. Vérifiez votre connexion et réessayez.",
+    "mc9d2cec04a15": "Weather ne peut pas vous connecter",
+    "m72780382cb76": "Votre compte n’a pas accès à Weather, ou vous n’avez pas autorisé Weather à vous connecter. Demandez l’accès à la personne qui gère cet appareil, ou réessayez.",
+    "m7a9470bc1c1b": "Aller au tableau de bord"
   },
   "weatherCard": {
     "name": "Météo",
@@ -269,22 +267,14 @@
   },
   "shell": {
     "navLabel": "Principale",
-    "home": "Accueil",
     "apps": "Apps",
-    "timeline": "Chronologie",
     "you": "Vous",
     "youWithUnread": "Vous, {count, plural, one {# notification non lue} other {# notifications non lues}}",
     "close": "Fermer",
-    "admin": "Administrateur",
-    "notifications": "Notifications",
-    "settings": "Réglages",
-    "appSettings": "Réglages de l'app",
-    "theme": "Thème",
-    "themeLight": "Clair",
-    "themeDark": "Sombre",
-    "themeSystem": "Système",
-    "signOut": "Déconnexion",
     "appList": "Liste des apps",
-    "appListUnavailable": "La liste des apps est indisponible pour le moment."
+    "appListUnavailable": "La liste des apps est indisponible pour le moment.",
+    "accountUnavailable": "Le menu de votre compte est indisponible pour le moment.",
+    "home": "Accueil",
+    "signOut": "Déconnexion"
   }
 }

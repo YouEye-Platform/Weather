@@ -1,5 +1,3 @@
-import { getTranslations as getInterfaceTranslations } from "next-intl/server";
-
 import Link from "next/link";
 /**
  * Weather Header — Platform-consistent header
@@ -26,8 +24,6 @@ import { BrandedAppTitle } from "./branded-app-title";
 import { PhoneBar } from "./phone-bar";
 
 export async function WeatherHeader() {
-  const translateInterface = await getInterfaceTranslations("interface");
-
   const session = await getSession("ye-weather");
   if (!session) return null;
 
@@ -59,20 +55,10 @@ export async function WeatherHeader() {
 
   const unreadCount = headerConfig?.notifications?.unread_count ?? 0;
   const uiBaseUrl = (headerConfig as Record<string, unknown>)?.ui_base_url as string || "";
-  const platformItems = (headerConfig as Record<string, unknown>)?.user_menu
-    ? ((headerConfig as Record<string, unknown>).user_menu as { platform_items?: Array<{ key: string; label: string; icon: string; url: string }> })?.platform_items
-    : undefined;
-  const drawerPrefs = (headerConfig as Record<string, unknown>)?.drawer_prefs as
-    { columns: number; iconScale: number; maxHeight: number } | undefined;
-  const appSettingsUrl = (headerConfig as Record<string, unknown>)?.user_menu
-    ? ((headerConfig as Record<string, unknown>).user_menu as { app_settings_url?: string })?.app_settings_url
-    : undefined;
-
-  const appItems = [
-    ...(appSettingsUrl ? [{ label: translateInterface("mda645334193e"), icon: "Sliders", href: appSettingsUrl }] : []),
-  ];
 
   const selfApp = (headerConfig?.navigation as { self?: (typeof apps)[number] | null } | undefined)?.self ?? apps.find((a: { id: string }) => a.id === "weather" || a.id === "ye-weather");
+  // This app as the dashboard knows it, for its settings row in the account menu.
+  const menuAppId = selfApp?.id ?? "weather";
   const displayMode = selfApp?.header_display_mode ?? "logo-text";
   const brandingCss = selfApp?.branding_css as React.CSSProperties | null | undefined;
   const brandingFontUrl = selfApp?.branding_font_url as string | null | undefined;
@@ -87,6 +73,7 @@ export async function WeatherHeader() {
     if (customIcon.startsWith("emoji:")) {
       renderedIcon = <span className="text-lg leading-none">{customIcon.replace("emoji:", "")}</span>;
     } else if (customIcon.startsWith("/") || customIcon.startsWith("http") || customIcon.startsWith("data:")) {
+      // eslint-disable-next-line @next/next/no-img-element
       renderedIcon = <img src={customIcon} alt="" className="h-5 w-5 rounded object-cover" />;
     } else {
       const IconComp = (LucideIcons as Record<string, unknown>)[kebabToPascal(customIcon)];
@@ -124,13 +111,10 @@ export async function WeatherHeader() {
           <AppDrawer uiBaseUrl={uiBaseUrl} />
           <NotificationBell initialCount={unreadCount} uiBaseUrl={uiBaseUrl} />
           <UserMenu
-            username={user.username ?? user.name ?? ""}
-            email={user.email ?? ""}
-            isAdmin={user.is_admin ?? false}
+            username={user.name ?? user.username ?? ""}
             avatarUrl={headerConfig?.user?.avatar_url}
             uiBaseUrl={uiBaseUrl}
-            platformItems={platformItems}
-            appItems={appItems}
+            appId={menuAppId}
           />
         </div>
       </header>
@@ -138,13 +122,11 @@ export async function WeatherHeader() {
       <PhoneBar
         places={[]}
         username={user.name ?? user.username ?? ""}
-        email={user.email ?? ""}
         isAdmin={user.is_admin ?? false}
         avatarUrl={headerConfig?.user?.avatar_url}
         initialCount={unreadCount}
         uiBaseUrl={uiBaseUrl}
-        platformItems={platformItems}
-        appSettingsUrl={appSettingsUrl}
+        appId={menuAppId}
       />
     </>
   );

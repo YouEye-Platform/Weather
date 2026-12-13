@@ -83,10 +83,31 @@ grant access to every app.
 Widget, card and inter-app routes require a native session. Inter-app factories
 receive an explicit app ID and pass `{ userId }` as the second handler argument;
 user fields are removed from request data. A server-to-server caller without a
-validated native session is denied. Header/body identity nomination is not a
+validated native session is denied (the one exception is a ticket YouEye issued
+for `current-conditions`, below). Header/body identity nomination is not a
 supported delegation protocol. Existing explicitly public shares and public
 content remain distinct from private routes, and external public exposure must
 be chosen by the appliance administrator.
+
+## Inter-app requests
+
+`POST /api/inter-app/provide` answers other apps on the box, through YouEye:
+
+| `request_type` | Answer |
+|---|---|
+| `weather-summary` | `{ result: { temperature, condition, icon, wind, humidity } }` for `data.lat` and `data.lon` |
+| `search` | `{ results: [{ id, title, subtitle, url }] }`: the person's saved places matching `data.query` |
+| `current-conditions` | `{ result: { place, weather_code, is_day, sunrise, sunset, temperature, temperature_unit, timezone } }` for the person's default saved place (else their first saved place), or `{ result: null }` when they have none; cached 15 minutes |
+
+`current-conditions` is what YouEye's Weather wallpaper shows: `weather_code` is the WMO code Open-Meteo
+gives, `sunrise` and `sunset` are today's at the place in its local time (`2026-12-13T05:40`). A failed
+weather request answers 502 and the wallpaper keeps its last answer.
+
+YouEye's own home has no Weather session when it asks, so it sends a one-use ticket in
+`X-YouEye-Inter-App-Ticket` instead. Weather redeems it at YouEye
+(`POST $YOUEYE_GATEWAY/inter-app-ticket`, with Weather's own app credential) and learns whose request it
+is; YouEye refuses a ticket issued for another app, used once already, or older than a minute. A ticket is
+accepted only for `current-conditions`; every other request still needs the person's session.
 
 ## Sign-in, sign-out and cross-site writes
 
@@ -105,7 +126,7 @@ for a session it no longer has. Ending the YouEye ID session signs the person
 out of every app: each app checks the session on every request. There is no
 shared logout cookie.
 
-The middleware refuses, before anything else (public routes included), a `POST`,
+The proxy refuses, before anything else (public routes included), a `POST`,
 `PUT`, `PATCH` or `DELETE` that does not come from the app's own origin: `403
 {"error":"Cross-site request refused"}`. Every app on a box is same-site with
 every other, so SameSite cookies alone would let another app's page write here
@@ -131,7 +152,7 @@ before marking integration ready.
 
 ## Web build baseline
 
-Use Node 24.24.0 and pnpm 10.34.9 with the committed frozen lockfile.
+Use Node 26.15.0 and pnpm 12.29.0 with the committed frozen lockfile.
 Next.js 16.5.1 builds explicitly use webpack for Serwist 9.6.0; run `pnpm lint`
 and `pnpm typecheck` separately. Static-only offline caching excludes private
 API, HTML and RSC responses.

@@ -1,10 +1,10 @@
 /**
- * @youeye/canvas/middleware — Next.js auth guard middleware factory
+ * @youeye/canvas/proxy — Next.js auth guard proxy factory
  *
- * Usage in your app's middleware.ts:
+ * Usage in your app's proxy.ts:
  *
- *   import { createCanvasMiddleware } from "@youeye/canvas/middleware";
- *   export const middleware = createCanvasMiddleware({
+ *   import { createCanvasProxy } from "@youeye/canvas/proxy";
+ *   export const proxy = createCanvasProxy({
  *     appId: "ye-cinema",
  *     publicRoutes: ["/shared/", "/embed/"],
  *   });
@@ -23,16 +23,26 @@ const DEFAULT_PUBLIC_ROUTES = [
   "/api/auth/logout",
   "/api/health",
   "/api/manifest",
+  // The app can't sign the person in: shown without a session (the sign-in callback sends a refused person there).
+  "/no-access",
 ];
 
 const STATIC_PATTERNS = ["/_next/", "/favicon.ico", "/icons/", "/sw.js", "/serwist-", "/manifest.webmanifest", "/offline"];
 
-interface MiddlewareConfig {
+interface ProxyConfig {
   /** App ID, e.g. "ye-cinema" — used to derive cookie name */
   appId: string;
   /** Additional public routes beyond platform defaults */
   publicRoutes?: string[];
+  /**
+   * Routes YouEye itself may POST to without the person's session, carrying a one-use ticket
+   * (`X-YouEye-Inter-App-Ticket`) instead. Only the header's presence lets the request through: the
+   * route redeems the ticket with the box and refuses one that is not real.
+   */
+  ticketRoutes?: string[];
 }
+
+const TICKET_HEADER = "x-youeye-inter-app-ticket";
 
 function getJWTSecret(): Uint8Array | null {
   const secret = process.env.JWT_SECRET;
@@ -40,11 +50,11 @@ function getJWTSecret(): Uint8Array | null {
   return new TextEncoder().encode(secret);
 }
 
-export function createCanvasMiddleware(config: MiddlewareConfig) {
+export function createCanvasProxy(config: ProxyConfig) {
   const cookieName = config.appId.startsWith("ye-") ? `${config.appId}-session` : `ye-${config.appId}-session`;
   const publicRoutes = [...DEFAULT_PUBLIC_ROUTES, ...(config.publicRoutes ?? [])];
 
-  return async function middleware(request: NextRequest) {
+  return async function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl;
 
     // Writes only from the app's own pages, first of all (public routes such as
@@ -55,6 +65,11 @@ export function createCanvasMiddleware(config: MiddlewareConfig) {
 
     // Skip static resources
     if (STATIC_PATTERNS.some((p) => pathname.startsWith(p))) {
+      return NextResponse.next();
+    }
+
+    // A request YouEye sends with a ticket: the route itself checks the ticket
+    if (request.method === "POST" && config.ticketRoutes?.includes(pathname) && request.headers.get(TICKET_HEADER)) {
       return NextResponse.next();
     }
 
@@ -111,7 +126,7 @@ export function createCanvasMiddleware(config: MiddlewareConfig) {
   };
 }
 
-/** Standard middleware matcher config — use this in your middleware.ts export */
-export const canvasMiddlewareConfig = {
+/** Standard proxy matcher config — use this in your proxy.ts export */
+export const canvasProxyConfig = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico|icons).*)"],
 };

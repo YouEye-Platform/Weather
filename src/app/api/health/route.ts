@@ -4,14 +4,20 @@ import { APP_VERSION, SOURCE_TREE } from "@/lib/app-version";
 
 const startTime = Date.now();
 let dbReady = false;
+let lastDbError = "";
 
 export async function GET() {
   if (!dbReady) {
     try {
       await ensureSchema();
       dbReady = true;
-    } catch {
+    } catch (error) {
       // DB not available yet — still report healthy for the container
+      const message = error instanceof Error ? error.message : String(error);
+      if (message !== lastDbError) {
+        lastDbError = message;
+        console.warn(`[health] database not ready: ${message}`);
+      }
     }
   }
 

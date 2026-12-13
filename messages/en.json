@@ -134,7 +134,6 @@
     "me213c161d5ce": "Allow",
     "m89dd748442c1": "Apps",
     "m3a78695388b3": "Home",
-    "m7fb5995bca43": "Account menu",
     "m3313b27c5473": "Close account sheet",
     "m7e1b0d5641f2": "Account",
     "m7d9eb7acb13e": "Close",
@@ -144,8 +143,6 @@
     "m2d8e7167eaf1": "YouEye app drawer",
     "m22614ace1aef": "Launcher",
     "m0525f011a69f": "YouEye launcher",
-    "mefb52e7172b7": "Theme",
-    "m48f0d3d397d4": "Sign out",
     "m569ca49f4aaf": "Install",
     "m1eba1ff7d374": "Add to home screen for quick access",
     "m48845bff334a": "Dismiss",
@@ -178,7 +175,6 @@
     "humidityHumid": "Humid",
     "humidityVeryHumid": "Very humid",
     "fiveDayLocation": "{location} — 5-day forecast",
-    "greeting": "Hi, {name}!",
     "mfaec81541a46": "Weather Check",
     "m9baf3a40312f": "max",
     "m027fcbbc3e6f": "UV",
@@ -195,7 +191,6 @@
     "mdbcd5e7bb7a0": "Light",
     "m60acc53f13a5": "Dark",
     "m0286249762f7": "Auto",
-    "mda645334193e": "App Settings",
     "mfe18013d93d2": "Now",
     "m61386bb40ec5": "{chance}% precipitation",
     "m37feb615d99f": "Weather forecasts and current conditions",
@@ -259,7 +254,10 @@
     "addFirstLocation": "Add your first location to see weather.",
     "forecastUnavailable": "Current conditions loaded, but the forecast is unavailable.",
     "retryForecast": "Retry forecast",
-    "currentLoadError": "Current conditions could not be loaded. Check your connection and try again."
+    "currentLoadError": "Current conditions could not be loaded. Check your connection and try again.",
+    "mc9d2cec04a15": "Weather can't sign you in",
+    "m72780382cb76": "Your account doesn't have access to Weather, or you didn't allow Weather to sign you in. Ask the person who runs this box for access, or try again.",
+    "m7a9470bc1c1b": "Go to the dashboard"
   },
   "weatherCard": {
     "name": "Weather",
@@ -269,22 +267,14 @@
   },
   "shell": {
     "navLabel": "Main",
-    "home": "Home",
     "apps": "Apps",
-    "timeline": "Timeline",
     "you": "You",
     "youWithUnread": "You, {count, plural, one {# unread notification} other {# unread notifications}}",
     "close": "Close",
-    "admin": "Administrator",
-    "notifications": "Notifications",
-    "settings": "Settings",
-    "appSettings": "App settings",
-    "theme": "Theme",
-    "themeLight": "Light",
-    "themeDark": "Dark",
-    "themeSystem": "System",
-    "signOut": "Sign out",
     "appList": "App list",
-    "appListUnavailable": "The app list can't be reached right now."
+    "appListUnavailable": "The app list can't be reached right now.",
+    "accountUnavailable": "Your account menu can't be reached right now.",
+    "home": "Home",
+    "signOut": "Sign out"
   }
 }
