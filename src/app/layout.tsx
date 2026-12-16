@@ -14,7 +14,7 @@ import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import "./globals.css";
-import { getSession } from "@/lib/auth";
+import { getPageSession } from "@/lib/auth/page-session";
 import { createApiClient } from "@/lib/api";
 
 const api = createApiClient("ye-weather");
@@ -24,9 +24,6 @@ import {
   generateThemeStyle,
   generateSystemThemeScript,
 } from "@/lib/theme";
-import { WeatherHeader } from "@/components/layout/weather-header";
-import { LaunchRequirementsBanner } from "@/components/launch-requirements-banner";
-import { InstallBanner } from "@/components/pwa/install-banner";
 
 export async function generateMetadata(): Promise<Metadata> {
   const translateInterface = await getInterfaceTranslations("interface");
@@ -49,21 +46,22 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+/**
+ * The root layout: the page itself, its look and its language, for every route. The header (and the phone's bar)
+ * is the app pages' own (`(app)/layout.tsx`): the embeds (`/embed/…`) are outside that group, so the server sends
+ * them without it and without the overlay frames its buttons load.
+ */
 export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   // Try to get session for theme — will be null on auth routes
-  const session = await getSession("ye-weather").catch(() => null);
+  const session = await getPageSession("ye-weather").catch(() => null);
 
   let headerConfig = null;
-  let launchRequirements = null;
   if (session) {
-    [headerConfig, launchRequirements] = await Promise.all([
-      api.fetchHeaderConfig(session.userId),
-      api.getLaunchRequirements(session.userId),
-    ]);
+    headerConfig = await api.fetchHeaderConfig(session.userId);
   }
 
   const cssVariables = getThemeCSSVariables(headerConfig);
@@ -92,10 +90,7 @@ export default async function RootLayout({
       <body className="min-h-screen bg-background text-foreground antialiased">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <LocaleRefresh locale={locale} endpoint="/api/locale" />
-          {session && <WeatherHeader />}
-          {session && <LaunchRequirementsBanner appName="Weather" requirements={launchRequirements} />}
-          <main>{children}</main>
-          <InstallBanner appName="Weather" />
+          {children}
         </NextIntlClientProvider>
       </body>
     </html>

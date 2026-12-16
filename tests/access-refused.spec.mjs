@@ -30,7 +30,9 @@ function files(dir, name) {
     e.isDirectory() ? files(`${dir}/${e.name}`, name) : e.name === name ? [`${dir}/${e.name}`] : []);
 }
 // src/app/api/x/[id]/route.ts -> /api/x/x
-const urlPath = (file) => '/' + relative(join(root, 'src/app'), join(root, file)).replace(/\/(route\.ts|page\.tsx)$/, '')
+// A route group's folder, (app), is not part of the URL.
+const urlPath = (file) => '/' + relative(join(root, 'src/app'), join(root, file)).split('/').filter((s) => !/^\(.*\)$/.test(s)).join('/')
+  .replace(/\/(route\.ts|page\.tsx)$/, '')
   .replace(/^(route\.ts|page\.tsx)$/, '').replace(/\[[^\]]+\]/g, 'x');
 
 const appPublic = JSON.parse(read('src/proxy.ts').match(/publicRoutes:\s*(\[[^\]]*\])/)[1].replace(/'/g, '"'));
@@ -53,6 +55,7 @@ const request = (path) => new NextRequest(`https://weather.example.test${path}`,
 test('every private route and page refuses a kept cookie once YouEye ID says the session may no longer use the app', async () => {
   const routes = [...files('src/app/api', 'route.ts'), ...files('src/app', 'page.tsx').filter((f) => !f.startsWith('src/app/api/'))];
   assert.ok(routes.length > 3, 'the routes are found');
+  assert.ok(routes.map(urlPath).includes('/') && routes.map(urlPath).every((path) => !path.includes('(')), 'the pages are checked at their URLs (a route group adds nothing)');
   for (const file of routes) {
     const path = urlPath(file);
     if (isPublic(path)) continue;
@@ -111,7 +114,7 @@ test('the no-access page opens without a session and says why, with the dashboar
   assert.equal((await proxy(request('/no-access'))).status, 200, 'a refused cookie does not loop either');
   const { renderToStaticMarkup } = require('react-dom/server');
   const english = JSON.parse(read('messages/en.json')).interface;
-  const page = load('src/app/no-access/page.tsx', {
+  const page = load('src/app/(app)/no-access/page.tsx', {
     'next-intl/server': { getTranslations: async () => (key) => english[key] ?? `missing ${key}` },
     ...helper,
   }, { process: { env } });
