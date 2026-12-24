@@ -1,10 +1,25 @@
-import { query } from "./client";
+import { withLock, type Query } from "./client";
 
-let dbReady = false;
+// The setup's advisory lock in this app's own database ("Weat" in ASCII). Never change it:
+// an old and a new version of the app must take the same lock.
+const SETUP_LOCK = 0x57656174;
 
-export async function ensureSchema(): Promise<void> {
-  if (dbReady) return;
+let setup: Promise<void> | null = null;
 
+/**
+ * Creates or completes the schema, once per process: requests that arrive together wait for
+ * the same setup. The lock covers another process, and a second copy of this module in this
+ * one. After a failure the next caller runs it again, so every statement must be repeatable.
+ */
+export function ensureSchema(): Promise<void> {
+  setup ??= withLock(SETUP_LOCK, createSchema).catch((error) => {
+    setup = null;
+    throw error;
+  });
+  return setup;
+}
+
+async function createSchema(query: Query): Promise<void> {
   await query(`
     CREATE TABLE IF NOT EXISTS user_preferences (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -49,6 +64,4 @@ export async function ensureSchema(): Promise<void> {
       END IF;
     END $$
   `);
-
-  dbReady = true;
 }
